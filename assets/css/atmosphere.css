@@ -1,5 +1,28 @@
-/* The generated cloud plate supplies texture; live light stays behind the work. */
+/* The generated cloud plate supplies texture; live optical dispersion stays behind the work. */
+@property --prism-angle {
+  syntax: "<angle>";
+  initial-value: 132deg;
+  inherits: false;
+}
+
+:root {
+  --prism-conic: conic-gradient(
+    from var(--prism-angle, 132deg),
+    rgba(234, 216, 173, 0.9) 0deg,
+    rgba(124, 216, 246, 0.95) 78deg,
+    rgba(186, 148, 250, 0.95) 156deg,
+    rgba(238, 166, 198, 0.88) 226deg,
+    rgba(240, 206, 138, 0.92) 300deg,
+    rgba(234, 216, 173, 0.9) 360deg
+  );
+}
+
+@keyframes prism-orbit {
+  to { --prism-angle: 492deg; }
+}
+
 body { isolation: isolate; }
+
 .home-atmosphere .works-atmosphere-drift {
   position: absolute;
   inset: -3%;
@@ -7,20 +30,36 @@ body { isolation: isolate; }
 }
 .home-atmosphere .works-atmosphere-image { object-position: 64% 50%; }
 .home-atmosphere .hero-shade { opacity: calc(1 - var(--scene-progress, 0) * .62); }
+
 .ambient-stage {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  opacity: calc(.46 + var(--scene-progress, 0) * .54);
+  opacity: calc(.54 + var(--scene-progress, 0) * .46);
   contain: strict;
 }
 .ambient-stage--page {
   position: fixed;
   z-index: -1;
   background: linear-gradient(90deg, rgba(12, 23, 32, .9), rgba(12, 23, 32, .68)), var(--atmosphere-image) 65% center / cover;
-  opacity: .58;
+  opacity: .64;
 }
+
+.ambient-aurora {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.ambient-stage[data-aurora="ready"] .ambient-aurora { opacity: .95; }
+.ambient-stage--page[data-aurora="ready"] .ambient-aurora { opacity: .76; }
+.ambient-stage[data-aurora="ready"] .ambient-light { opacity: .55; }
+
 .ambient-light {
   position: absolute;
   display: block;
@@ -32,7 +71,7 @@ body { isolation: isolate; }
   right: -16%;
   width: 94%;
   height: 155%;
-  background: linear-gradient(113deg, transparent 29%, rgba(225, 190, 126, .02) 39%, rgba(230, 204, 156, .15) 47%, rgba(225, 190, 126, .035) 54%, transparent 64%);
+  background: linear-gradient(113deg, transparent 29%, rgba(225, 190, 126, .02) 39%, rgba(230, 204, 156, .15) 47%, rgba(168, 146, 236, .05) 54%, transparent 64%);
   filter: blur(32px);
   animation: cloud-light-sweep 24s cubic-bezier(.45, 0, .55, 1) infinite alternate;
 }
@@ -41,11 +80,11 @@ body { isolation: isolate; }
   bottom: -31%;
   width: 80%;
   height: 74%;
-  background: radial-gradient(ellipse, rgba(98, 155, 178, .15), transparent 65%);
+  background: radial-gradient(ellipse, rgba(98, 175, 205, .17), rgba(154, 122, 224, .06) 45%, transparent 68%);
   filter: blur(28px);
   animation: cloud-air-drift 19s ease-in-out infinite alternate;
 }
-.ambient-motes { position: absolute; inset: 0; opacity: .72; }
+.ambient-motes { position: absolute; inset: 0; opacity: .78; }
 .ambient-mote {
   position: absolute;
   left: var(--mote-x);
@@ -53,11 +92,12 @@ body { isolation: isolate; }
   width: var(--mote-size);
   height: var(--mote-size);
   border-radius: 50%;
-  background: #f0dbab;
-  box-shadow: 0 0 6px rgba(228, 206, 157, .35);
+  background: var(--mote-color, #f0dbab);
+  box-shadow: 0 0 7px var(--mote-glow, rgba(228, 206, 157, .38));
   opacity: 0;
   animation: cloud-mote-rise var(--mote-duration) linear var(--mote-delay) infinite;
 }
+
 @keyframes cloud-plate-drift {
   from { transform: translate3d(-.6%, .7%, 0) scale(1.015); }
   to { transform: translate3d(.6%, -.7%, 0) scale(1.04); }
@@ -77,14 +117,39 @@ body { isolation: isolate; }
   100% { opacity: 0; transform: translate3d(var(--mote-drift), -120px, 0); }
 }
 
-/* A brief, soft reflection makes the project respond without bleaching its art. */
+/* ---------- Optical thin-film iridescence & pointer spotlight ---------- */
+.header-progress {
+  height: 1.5px;
+  background: linear-gradient(90deg, #d8bd83 0%, #7cd8f6 38%, #ba94fa 70%, #f3dfb2 100%);
+  box-shadow: 0 0 12px rgba(124, 216, 246, .42), 0 0 22px rgba(186, 148, 250, .24);
+}
+
+.reading-fill {
+  background: linear-gradient(180deg, #f3dfb2 0%, #7cd8f6 52%, #ba94fa 100%);
+  box-shadow: 0 0 10px rgba(124, 216, 246, .42);
+}
+
+.hero-eyebrow-rule {
+  background: linear-gradient(90deg, var(--gold-light), #8ce0fa 54%, #ccb0ff);
+  box-shadow: 0 0 16px rgba(140, 224, 250, .48);
+}
+
+.brand:hover .brand-mark--cloud img,
+.collection-title:hover .collection-emblem img {
+  filter: drop-shadow(0 0 10px rgba(124, 216, 246, .32)) drop-shadow(0 0 18px rgba(186, 148, 250, .22));
+}
+.brand-mark--cloud img,
+.collection-emblem img {
+  transition: filter 280ms ease;
+}
+
 .project-entry { position: relative; }
 .home-page .project-entry::before {
   position: absolute;
   inset: -1px 0 auto;
   height: 1px;
   content: "";
-  background: linear-gradient(90deg, transparent, rgba(238, 214, 162, .85), transparent);
+  background: linear-gradient(90deg, transparent, rgba(124, 216, 246, .75) 26%, rgba(238, 214, 162, .95) 50%, rgba(186, 148, 250, .8) 74%, transparent);
   opacity: 0;
   transform: scaleX(.45);
   transition: opacity 350ms ease, transform 650ms cubic-bezier(.2, .7, .2, 1);
@@ -92,24 +157,76 @@ body { isolation: isolate; }
 }
 .home-page .project-entry:hover::before,
 .home-page .project-entry:focus-visible::before { opacity: 1; transform: scaleX(1); }
+
+/* 1px hollow thin-film coating rim: adds prismatic edge gleam without tinting the artwork. */
+.home-page .project-entry-cover::after,
+.work-image::after,
+.reel-frame-image::before {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  padding: 1px;
+  border: 0;
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(234, 216, 173, .32), rgba(124, 216, 246, .16) 52%, rgba(186, 148, 250, .22));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: .85;
+  transition: opacity 260ms ease;
+}
+
+.home-page .project-entry:hover .project-entry-cover::after,
+.home-page .project-entry:focus-visible .project-entry-cover::after,
+.work-card:hover .work-image::after,
+.work-card:focus-visible .work-image::after,
+.reel-frame:hover .reel-frame-image::before,
+.reel-frame:focus-visible .reel-frame-image::before,
+.reel-frame.is-active .reel-frame-image::before {
+  background:
+    radial-gradient(280px circle at var(--spot-x, 50%) var(--spot-y, 50%), #fff8e6 0%, #7cd8f6 36%, #ba94fa 70%, transparent 100%),
+    var(--prism-conic);
+  opacity: 1;
+  animation: prism-orbit 5.5s linear infinite;
+}
+
+.home-page .project-entry:hover .project-entry-cover,
+.home-page .project-entry:focus-visible .project-entry-cover {
+  box-shadow:
+    0 20px 52px rgba(1, 9, 16, .48),
+    0 0 28px rgba(124, 216, 246, .13),
+    0 0 44px rgba(186, 148, 250, .1);
+}
+
 .project-entry-cover::before {
   position: absolute;
-  z-index: 1;
-  inset: -25% -60%;
+  z-index: 3;
+  inset: 0;
   content: "";
-  background: linear-gradient(112deg, transparent 39%, rgba(255, 239, 202, .085) 49%, transparent 59%);
-  transform: translate3d(-60%, 0, 0);
+  background: radial-gradient(420px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(132, 220, 250, .085), rgba(190, 152, 252, .05) 38%, transparent 70%);
   opacity: 0;
+  transition: opacity 280ms ease;
   pointer-events: none;
 }
+
 @media (hover: hover) and (pointer: fine) {
-  .project-entry:hover .project-entry-cover::before { animation: cloud-cover-reflection 900ms cubic-bezier(.2, .7, .2, 1) both; }
+  .project-entry:hover .project-entry-cover::before { opacity: 1; }
+
+  .home-page .project-locator-link:hover,
+  .primary-link:hover,
+  .site-header .main-nav .contact-trigger:hover {
+    border-color: rgba(164, 224, 248, .62);
+    background-image: radial-gradient(170px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(124, 216, 246, .16), rgba(186, 148, 250, .11) 48%, transparent 100%);
+    box-shadow: 0 6px 22px rgba(4, 12, 20, .28), 0 0 18px rgba(124, 216, 246, .12);
+  }
+
+  .nav-links {
+    background-image: radial-gradient(210px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(124, 216, 246, .09), rgba(186, 148, 250, .06) 46%, transparent 100%);
+  }
 }
-@keyframes cloud-cover-reflection {
-  0% { opacity: 0; transform: translate3d(-60%, 0, 0); }
-  20% { opacity: 1; }
-  100% { opacity: 0; transform: translate3d(60%, 0, 0); }
-}
+
 .portfolio-footer::before {
   inset: -6%;
   background: linear-gradient(90deg, rgba(9, 19, 28, .82), rgba(9, 19, 28, .3)), var(--atmosphere-image) 64% 65% / cover;
@@ -124,27 +241,33 @@ body { isolation: isolate; }
   height: 1px;
   content: "";
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(234, 216, 173, .65), transparent);
+  background: linear-gradient(90deg, transparent, rgba(124, 216, 246, .55), rgba(234, 216, 173, .75), rgba(186, 148, 250, .55), transparent);
   animation: cloud-footer-light 18s ease-in-out infinite alternate;
 }
 @keyframes cloud-footer-light { to { transform: translateX(85%); opacity: .35; } }
+
 html[data-ambient-paused] .ambient-stage *,
 html[data-ambient-paused] .works-atmosphere-drift,
 html[data-ambient-paused] .portfolio-footer::before,
 html[data-ambient-paused] .portfolio-footer::after { animation-play-state: paused; }
+
 @media (max-width: 640px) {
   .home-atmosphere .works-atmosphere-image { object-position: 73% 50%; }
   .ambient-light--warm { width: 135%; right: -38%; opacity: .65; }
-  .ambient-motes { opacity: .45; }
+  .ambient-motes { opacity: .48; }
   .ambient-mote:nth-child(n + 13) { display: none; }
   .home-atmosphere .works-atmosphere-drift { animation-duration: 40s; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .ambient-light, .ambient-motes { display: none; }
+  .ambient-stage[data-aurora="ready"] .ambient-aurora { opacity: .82; transition: none; }
   .home-atmosphere .works-atmosphere-drift,
   .portfolio-footer::before,
   .portfolio-footer::after,
-  .project-entry-cover::before { animation: none !important; transform: none !important; }
+  .home-page .project-entry-cover::after,
+  .work-image::after,
+  .reel-frame-image::before { animation: none !important; transform: none !important; }
   .project-entry-cover::before { display: none; }
   .home-page .project-entry::before { transition: none; }
 }

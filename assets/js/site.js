@@ -10,6 +10,7 @@
       railTop.classList.toggle("is-hidden", entries.some((entry) => entry.isIntersecting));
     }, { threshold: 0.12 }).observe(siteFooter);
   }
+  const readingRail = document.querySelector(".reading-rail");
   const readingValue = document.querySelector(".reading-value");
   const indexSection = document.querySelector("#project-index");
   const header = document.querySelector(".site-header");
@@ -28,7 +29,7 @@
       if (atmosphere) atmosphere.style.setProperty("--scene-progress", sceneProgress);
       if (hero) hero.style.setProperty("--hero-frame-exit", Math.min(1, sceneProgress * 1.4));
       header.style.setProperty("--reading-progress", pageProgress);
-      document.documentElement.style.setProperty("--page-progress", pageProgress);
+      if (readingRail) readingRail.style.setProperty("--page-progress", pageProgress);
       if (readingValue) readingValue.textContent = `${String(Math.round(pageProgress * 100)).padStart(2, "0")}%`;
       if (railLinks.length && indexSection) {
         const activeSection = indexSection.getBoundingClientRect().top <= window.innerHeight * 0.55 ? "works" : "cover";
@@ -190,7 +191,16 @@
         }
       }
 
+      let sameOriginArrival = false;
+      try {
+        sameOriginArrival = "ViewTransition" in window && Boolean(document.referrer && new URL(document.referrer).origin === window.location.origin);
+      } catch {}
+      const returnId = new URL(window.location.href).searchParams.get("return");
+
       document.querySelectorAll("[data-reveal]").forEach((element, index) => {
+        if (sameOriginArrival && (element.matches(".motion-page-heading, .motion-feature") || (returnId && element.id === returnId))) {
+          return;
+        }
         if (element.matches(".project-entry")) {
           const reveal = window.gsap.timeline({
             scrollTrigger: { trigger: element, start: "top 90%", once: true },

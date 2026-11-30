@@ -95,8 +95,8 @@
         card.focus({preventScroll: true});
         window.ScrollTrigger?.refresh();
       };
-      if (document.readyState === 'complete') requestAnimationFrame(restore);
-      else addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(restore)), {once: true});
+      restore();
+      if (document.readyState !== 'complete') addEventListener('load', () => requestAnimationFrame(restore), {once: true});
     }
   }
 
@@ -131,20 +131,36 @@
       url.searchParams.delete('return');
       return url;
     }
-    function setZoom(enabled) {
+    function setZoom(enabled, rx = 0.5, ry = 0.5) {
+      const work = works[index];
       media.classList.toggle('is-zoomed', enabled);
       zoom.setAttribute('aria-pressed', String(enabled));
       $('span', zoom).textContent = enabled ? '适应屏幕' : '实际像素';
-      if (enabled) requestAnimationFrame(() => {
-        media.scrollLeft = Math.max(0, (media.scrollWidth - media.clientWidth) / 2);
-        media.scrollTop = Math.max(0, (media.scrollHeight - media.clientHeight) / 2);
-      });
-      else { media.scrollLeft = 0; media.scrollTop = 0; }
+      if (enabled) {
+        if (work) {
+          image.removeAttribute('srcset');
+          image.removeAttribute('sizes');
+          image.src = work.src;
+        }
+        requestAnimationFrame(() => {
+          media.scrollLeft = Math.max(0, rx * media.scrollWidth - media.clientWidth / 2);
+          media.scrollTop = Math.max(0, ry * media.scrollHeight - media.clientHeight / 2);
+        });
+      } else {
+        media.scrollLeft = 0; media.scrollTop = 0;
+      }
     }
     function update(n, updateUrl = true) {
       index = (n + works.length) % works.length;
       const work = works[index];
       setZoom(false);
+      if (work.srcset) {
+        image.sizes = '100vw';
+        image.srcset = work.srcset;
+      } else {
+        image.removeAttribute('srcset');
+        image.removeAttribute('sizes');
+      }
       image.src = work.src; image.alt = work.alt;
       image.width = work.width; image.height = work.height;
       media.style.setProperty('--viewer-ratio', String(work.width / work.height));
@@ -157,7 +173,10 @@
       $$('.viewer-thumb', strip).forEach((thumb, i) => thumb.setAttribute('aria-current', String(i === index)));
       if (updateUrl && viewer.open) history.replaceState(history.state, '', sceneUrl(index));
       if (viewer.open) $$('.viewer-thumb', strip)[index]?.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'});
-      const next = new Image(); next.src = works[(index + 1) % works.length].src;
+      const nextWork = works[(index + 1) % works.length];
+      const next = new Image();
+      if (nextWork.srcset) { next.sizes = '100vw'; next.srcset = nextWork.srcset; }
+      next.src = nextWork.src;
     }
     function open(n, trigger, fromUrl = false) {
       opener = trigger || cards[n];
@@ -241,6 +260,40 @@
     });
     const endDrag = () => { dragging = null; media.classList.remove('is-dragging'); };
     media.addEventListener('pointerup', endDrag); media.addEventListener('pointercancel', endDrag);
+    media.addEventListener('dblclick', event => {
+      if (media.classList.contains('is-zoomed')) {
+        setZoom(false);
+        return;
+      }
+      const work = works[index];
+      const rect = media.getBoundingClientRect();
+      const boxRatio = rect.width / Math.max(1, rect.height);
+      const imgRatio = work.width / Math.max(1, work.height);
+      const renderW = imgRatio > boxRatio ? rect.width : rect.height * imgRatio;
+      const renderH = imgRatio > boxRatio ? rect.width / imgRatio : rect.height;
+      const offsetX = (rect.width - renderW) / 2;
+      const offsetY = (rect.height - renderH) / 2;
+      const rx = Math.min(1, Math.max(0, (event.clientX - rect.left - offsetX) / Math.max(1, renderW)));
+      const ry = Math.min(1, Math.max(0, (event.clientY - rect.top - offsetY) / Math.max(1, renderH)));
+      setZoom(true, rx, ry);
+    });
+    let swipe = null;
+    media.addEventListener('touchstart', event => {
+      if (media.classList.contains('is-zoomed') || event.touches.length !== 1) { swipe = null; return; }
+      const t = event.touches[0];
+      swipe = { x: t.clientX, y: t.clientY, at: Date.now() };
+    }, { passive: true });
+    media.addEventListener('touchend', event => {
+      if (!swipe || media.classList.contains('is-zoomed') || event.changedTouches.length !== 1) return;
+      const t = event.changedTouches[0];
+      const dx = t.clientX - swipe.x;
+      const dy = t.clientY - swipe.y;
+      const dt = Date.now() - swipe.at;
+      swipe = null;
+      if (dt < 600 && Math.abs(dx) >= 48 && Math.abs(dy) < Math.abs(dx) * 0.65) {
+        update(index + (dx < 0 ? 1 : -1));
+      }
+    }, { passive: true });
     addEventListener('popstate', () => {
       const scene = sceneFromUrl();
       if (scene === null) closeUi(); else open(scene, cards[scene], true);

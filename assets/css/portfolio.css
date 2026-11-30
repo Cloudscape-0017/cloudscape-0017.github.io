@@ -304,6 +304,7 @@
   background: #0b141b;
   place-items: normal;
   text-align: left;
+  cursor: zoom-in;
 }
 
 .lightbox .lightbox-media img {
@@ -541,7 +542,9 @@
 .reel-frame.is-active .reel-label,
 .reel-frame.is-active .reel-meta time { color: var(--gold-light); }
 
-.reel-frame.is-active .reel-frame-image { box-shadow: 0 0 0 1px var(--gold-light), 0 12px 32px rgba(0, 0, 0, 0.38); }
+.reel-frame.is-active .reel-frame-image {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 0 22px rgba(124, 216, 246, 0.16), 0 0 34px rgba(186, 148, 250, 0.12);
+}
 .reel-frame.is-active img { filter: none; }
 
 /* "Playing" replaces the play button only while the film is actually running. */

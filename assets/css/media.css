@@ -2,16 +2,24 @@
 :root {
   --atmosphere-image: url("../img/home/atmosphere.webp?v=4e0ddab7eb");
 }
+[data-vt-media="yunding-tianguan"] { view-transition-name: media-yunding-tianguan; }
+[data-vt-title="yunding-tianguan"] { view-transition-name: title-yunding-tianguan; }
+[data-vt-media="lighting-compositing"] { view-transition-name: media-lighting-compositing; }
+[data-vt-title="lighting-compositing"] { view-transition-name: title-lighting-compositing; }
 [data-reel="lighting-compositing-01"] { --pos: 0.0%; }
 [data-reel="lighting-compositing-02"] { --pos: 17.61%; }
 [data-reel="lighting-compositing-03"] { --pos: 31.82%; }
 [data-reel="lighting-compositing-04"] { --pos: 54.55%; }
 [data-reel="lighting-compositing-05"] { --pos: 79.55%; }
+[data-vt-media="kuang-wang"] { view-transition-name: media-kuang-wang; }
+[data-vt-title="kuang-wang"] { view-transition-name: title-kuang-wang; }
 [data-reel="kuang-wang-01"] { --pos: 4.08%; }
 [data-reel="kuang-wang-02"] { --pos: 24.49%; }
 [data-reel="kuang-wang-03"] { --pos: 48.98%; }
 [data-reel="kuang-wang-04"] { --pos: 76.53%; }
 [data-reel="kuang-wang-05"] { --pos: 93.49%; }
+[data-vt-media="csdzl-lighting"] { view-transition-name: media-csdzl-lighting; }
+[data-vt-title="csdzl-lighting"] { view-transition-name: title-csdzl-lighting; }
 [data-reel="csdzl-lighting-01"] { --pos: 0.0%; }
 [data-reel="csdzl-lighting-02"] { --pos: 32.77%; }
 [data-reel="csdzl-lighting-03"] { --pos: 49.58%; }
