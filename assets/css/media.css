@@ -4,6 +4,11 @@
 }
 [data-vt-media="yunding-tianguan"] { view-transition-name: media-yunding-tianguan; }
 [data-vt-title="yunding-tianguan"] { view-transition-name: title-yunding-tianguan; }
+[data-reel="yunding-tianguan-01"] { --pos: 0.0%; }
+[data-reel="yunding-tianguan-02"] { --pos: 26.35%; }
+[data-reel="yunding-tianguan-03"] { --pos: 39.62%; }
+[data-reel="yunding-tianguan-04"] { --pos: 53.27%; }
+[data-reel="yunding-tianguan-05"] { --pos: 78.65%; }
 [data-vt-media="lighting-compositing"] { view-transition-name: media-lighting-compositing; }
 [data-vt-title="lighting-compositing"] { view-transition-name: title-lighting-compositing; }
 [data-reel="lighting-compositing-01"] { --pos: 0.0%; }
