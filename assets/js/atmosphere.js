@@ -215,7 +215,7 @@
     };
   }
 
-  const aurora = initAurora(auroraCanvas);
+  const aurora = home ? initAurora(auroraCanvas) : null;
   if (aurora) stage.dataset.aurora = "ready";
 
   // Decoration rests while the tab is hidden or an actual work is playing.
